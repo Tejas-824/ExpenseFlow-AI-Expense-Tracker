@@ -37,8 +37,6 @@ const LoginForm = () => {
       try {
         const data = await loginAPI(values);
         dispatch(loginAction(data));
-        localStorage.setItem("token", data?.token);
-        localStorage.setItem("userInfo", JSON.stringify(data));
         setStatus({ loading: false, success: true, error: "" });
       } catch (error) {
         setStatus({

@@ -1,4 +1,7 @@
 export const getUserFromStorage = () => {
-  const userInfo = localStorage.getItem("userInfo");
-  return userInfo ? JSON.parse(userInfo) : null;
+  try {
+    return JSON.parse(localStorage.getItem("userInfo")) || null;
+  } catch {
+    return null;
+  }
 };

@@ -4,7 +4,8 @@ import { useFormik } from "formik";
 import UpdatePassword from "./UpdatePassword";
 import { updateProfileAPI } from "../../services/users/userService";
 import AlertMessage from "../Alert/AlertMessage";
-import { getUserFromStorage } from "../../utils/getUserFromStorage";
+import { useDispatch, useSelector } from "react-redux";
+import { updateUserAction } from "../../redux/slice/authSlice";
 
 const UserProfile = () => {
   const [isPending, setIsPending] = useState(false);
@@ -12,7 +13,8 @@ const UserProfile = () => {
   const [isError, setIsError] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
-  const user = getUserFromStorage();
+  const dispatch = useDispatch();
+  const user = useSelector((state) => state.auth.user);
 
   const formik = useFormik({
     initialValues: {
@@ -29,13 +31,7 @@ const UserProfile = () => {
       try {
         await updateProfileAPI(values);
 
-        const updatedUser = {
-          ...user,
-          username: values.username,
-          email: values.email,
-        };
-
-        localStorage.setItem("userInfo", JSON.stringify(updatedUser));
+        dispatch(updateUserAction(values));
         setIsSuccess(true);
       } catch (err) {
         setIsError(true);

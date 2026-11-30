@@ -9,105 +9,84 @@ import { logoutAction } from "../../redux/slice/authSlice";
 import AlertMessage from "../Alert/AlertMessage";
 
 const validationSchema = Yup.object({
-  password: Yup.string()
-    .min(5, "Password must be at least 5 characters long")
-    .required("Password is required"),
+  currentPassword: Yup.string().required("Current password is required"),
+  newPassword: Yup.string()
+    .min(6, "Password must be at least 6 characters long")
+    .required("New password is required"),
 });
+
+const inputWrap =
+  "flex items-center border border-gray-300 rounded-xl px-4 py-3 focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-100 transition";
 
 const UpdatePassword = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const [isPending, setIsPending] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
-  const [isError, setIsError] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [status, setStatus] = useState({ loading: false, success: false, error: "" });
 
   const formik = useFormik({
-    initialValues: {
-      password: "",
-    },
+    initialValues: { currentPassword: "", newPassword: "" },
     validationSchema,
     onSubmit: async (values, { resetForm }) => {
-      setIsPending(true);
-      setIsSuccess(false);
-      setIsError(false);
-      setErrorMsg("");
-
+      setStatus({ loading: true, success: false, error: "" });
       try {
-        await changePasswordAPI(values.password);
-
-        dispatch(logoutAction());
-        localStorage.removeItem("token");
-        localStorage.removeItem("userInfo");
-
-        setIsSuccess(true);
+        await changePasswordAPI(values);
         resetForm();
-
+        setStatus({ loading: false, success: true, error: "" });
         setTimeout(() => {
+          dispatch(logoutAction());
           navigate("/login");
         }, 1500);
       } catch (err) {
-        setIsError(true);
-        setErrorMsg(err?.response?.data?.message || "Password update failed");
-      } finally {
-        setIsPending(false);
+        setStatus({
+          loading: false,
+          success: false,
+          error: err?.response?.data?.message || "Password update failed",
+        });
       }
     },
   });
 
+  const field = (name, label, placeholder) => (
+    <div>
+      <label htmlFor={name} className="block text-sm font-medium text-gray-700 mb-2">
+        {label}
+      </label>
+      <div className={inputWrap}>
+        <AiOutlineLock className="text-teal-500 mr-3 text-xl" />
+        <input
+          id={name}
+          type="password"
+          autoComplete={name === "currentPassword" ? "current-password" : "new-password"}
+          placeholder={placeholder}
+          {...formik.getFieldProps(name)}
+          className="w-full outline-none bg-transparent text-gray-700 placeholder:text-gray-400"
+        />
+      </div>
+      {formik.touched[name] && formik.errors[name] && (
+        <span className="text-xs text-red-500 mt-1 block">{formik.errors[name]}</span>
+      )}
+    </div>
+  );
+
   return (
     <div>
-      {isPending && (
-        <AlertMessage type="loading" message="Updating password..." />
-      )}
-      {isError && <AlertMessage type="error" message={errorMsg} />}
-      {isSuccess && (
-        <AlertMessage
-          type="success"
-          message="Password updated successfully. Please login again."
-        />
+      {status.loading && <AlertMessage type="loading" message="Updating password..." />}
+      {status.error && <AlertMessage type="error" message={status.error} />}
+      {status.success && (
+        <AlertMessage type="success" message="Password updated. Please login again." />
       )}
 
       <form onSubmit={formik.handleSubmit} className="space-y-5">
-        <div>
-          <label
-            className="block text-sm font-medium text-gray-700 mb-2"
-            htmlFor="new-password"
-          >
-            New Password
-          </label>
-
-          <div className="flex items-center border border-gray-300 rounded-xl px-4 py-3 focus-within:border-teal-400 focus-within:ring-2 focus-within:ring-teal-100 transition">
-            <AiOutlineLock className="text-teal-500 mr-3 text-xl" />
-            <input
-              id="new-password"
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              {...formik.getFieldProps("password")}
-              className="w-full outline-none bg-transparent text-gray-700 placeholder:text-gray-400"
-              placeholder="Enter new password"
-            />
-          </div>
-
-          {formik.touched.password && formik.errors.password && (
-            <span className="text-xs text-red-500 mt-1 block">
-              {formik.errors.password}
-            </span>
-          )}
-        </div>
-
+        {field("currentPassword", "Current Password", "Enter current password")}
+        {field("newPassword", "New Password", "Enter new password")}
         <button
           type="submit"
-          disabled={isPending}
+          disabled={status.loading}
           className={`w-full py-3 rounded-xl font-semibold text-white transition ${
-            isPending
-              ? "bg-teal-300 cursor-not-allowed"
-              : "bg-teal-500 hover:bg-teal-600"
+            status.loading ? "bg-teal-300 cursor-not-allowed" : "bg-teal-500 hover:bg-teal-600"
           }`}
         >
-          {isPending ? "Updating..." : "Change Password"}
+          {status.loading ? "Updating..." : "Change Password"}
         </button>
       </form>
     </div>

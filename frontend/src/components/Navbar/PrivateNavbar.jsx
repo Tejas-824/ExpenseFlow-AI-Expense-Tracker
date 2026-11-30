@@ -2,9 +2,8 @@ import { Fragment } from "react";
 import { Disclosure, Menu, Transition } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
-import { useDispatch } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { logoutAction } from "../../redux/slice/authSlice";
-import { getUserFromStorage } from "../../utils/getUserFromStorage";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -12,11 +11,10 @@ function classNames(...classes) {
 
 export default function PrivateNavbar() {
   const dispatch = useDispatch();
-  const user = getUserFromStorage();
+  const user = useSelector((state) => state.auth.user);
 
   const logoutHandler = () => {
     dispatch(logoutAction());
-    localStorage.removeItem("userInfo");
   };
 
   if (!user) return null;

@@ -12,12 +12,9 @@ import TransactionForm from "./components/Transactions/TransactionForm";
 import Dashboard from "./components/Users/Dashboard";
 import UserProfile from "./components/Users/UserProfile";
 import AuthRoute from "./components/Auth/AuthRoute";
-import { getUserFromStorage } from "./utils/getUserFromStorage";
 
 function App() {
-  const reduxUser = useSelector((state) => state?.auth?.user);
-  const storedUser = getUserFromStorage();
-  const user = reduxUser || storedUser;
+  const user = useSelector((state) => state.auth.user);
 
   return (
     <BrowserRouter>

@@ -97,31 +97,34 @@ const usersController = {
 
   // Change password
   changeUserPassword: asyncHandler(async (req, res) => {
-    const { newPassword } = req.body;
+    const { currentPassword, newPassword } = req.body;
 
-    if (!newPassword) {
+    if (!currentPassword || !newPassword) {
       res.status(400);
-      throw new Error("New password is required");
+      throw new Error("Current and new password are required");
+    }
+    if (newPassword.length < 6) {
+      res.status(400);
+      throw new Error("New password must be at least 6 characters");
     }
 
     const user = await User.findById(req.user);
-
     if (!user) {
       res.status(404);
       throw new Error("User not found");
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-    user.password = hashedPassword;
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      res.status(401);
+      throw new Error("Current password is incorrect");
+    }
 
+    user.password = await bcrypt.hash(newPassword, 10);
     await user.save({ validateBeforeSave: false });
 
-    res.status(200).json({
-      message: "Password changed successfully",
-    });
+    res.status(200).json({ message: "Password changed successfully" });
   }),
-
   // Update profile
   updateUserProfile: asyncHandler(async (req, res) => {
     const { email, username } = req.body;

@@ -1,69 +1,13 @@
-import axios from "axios";
-import { BASE_URL } from "../../utils/url";
-import { getUserFromStorage } from "../../utils/getUserFromStorage";
+import api from "../api";
 
-const getAuthHeaders = () => {
-  const user = getUserFromStorage();
+export const addCategoryAPI = async ({ name, type }) =>
+  (await api.post("/categories/create", { name, type })).data;
 
-  if (!user || !user.token) {
-    throw new Error("No token found. User might not be authenticated.");
-  }
+export const updateCategoryAPI = async ({ name, type, id }) =>
+  (await api.put(`/categories/update/${id}`, { name, type })).data;
 
-  return {
-    Authorization: `Bearer ${user.token}`,
-  };
-};
+export const deleteCategoryAPI = async (id) =>
+  (await api.delete(`/categories/delete/${id}`)).data;
 
-export const addCategoryAPI = async ({ name, type }) => {
-  try {
-    const response = await axios.post(
-      `${BASE_URL}/api/v1/categories/create`,
-      { name, type },
-      { headers: getAuthHeaders() }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error adding category:", error);
-    throw error;
-  }
-};
-
-export const updateCategoryAPI = async ({ name, type, id }) => {
-  try {
-    const response = await axios.put(
-      `${BASE_URL}/api/v1/categories/update/${id}`,
-      { name, type },
-      { headers: getAuthHeaders() }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error updating category:", error);
-    throw error;
-  }
-};
-
-export const deleteCategoryAPI = async (id) => {
-  try {
-    const response = await axios.delete(
-      `${BASE_URL}/api/v1/categories/delete/${id}`,
-      { headers: getAuthHeaders() }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error deleting category:", error);
-    throw error;
-  }
-};
-
-export const listCategoriesAPI = async () => {
-  try {
-    const response = await axios.get(
-      `${BASE_URL}/api/v1/categories/lists`,
-      { headers: getAuthHeaders() }
-    );
-    return response.data;
-  } catch (error) {
-    console.error("Error fetching categories:", error);
-    throw error;
-  }
-};
+export const listCategoriesAPI = async () =>
+  (await api.get("/categories/lists")).data;

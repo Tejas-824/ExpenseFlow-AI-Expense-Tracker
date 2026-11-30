@@ -1,10 +1,9 @@
+import { useSelector } from "react-redux";
 import { Navigate } from "react-router-dom";
-import { getUserFromStorage } from "../../utils/getUserFromStorage";
 
 const AuthRoute = ({ children }) => {
-  const user = getUserFromStorage();
-
-  return user ? children : <Navigate to="/login" />;
+  const user = useSelector((state) => state.auth.user);
+  return user ? children : <Navigate to="/login" replace />;
 };
 
 export default AuthRoute;
