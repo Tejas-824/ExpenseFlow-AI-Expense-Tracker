@@ -6,7 +6,7 @@ import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { changePasswordAPI } from "../../services/users/userService";
 import { logoutAction } from "../../redux/slice/authSlice";
-import AlertMessage from "../../../Templates/Alert/AlertMessage";
+import AlertMessage from "../Alert/AlertMessage";
 
 const validationSchema = Yup.object({
   password: Yup.string()

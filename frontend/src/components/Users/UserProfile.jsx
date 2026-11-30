@@ -3,7 +3,7 @@ import { FaUserCircle, FaEnvelope, FaUser } from "react-icons/fa";
 import { useFormik } from "formik";
 import UpdatePassword from "./UpdatePassword";
 import { updateProfileAPI } from "../../services/users/userService";
-import AlertMessage from "../../../Templates/Alert/AlertMessage";
+import AlertMessage from "../Alert/AlertMessage";
 import { getUserFromStorage } from "../../utils/getUserFromStorage";
 
 const UserProfile = () => {
