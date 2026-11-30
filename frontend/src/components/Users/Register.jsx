@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { loginAction } from "../../redux/slice/authSlice";
 import { FaUser, FaEnvelope, FaLock } from "react-icons/fa";
-import toast from "react-hot-toast";
 import { registerAPI } from "../../services/users/userService";
 import AlertMessage from "../Alert/AlertMessage";
 import AuthLayout from "./AuthLayout";
@@ -19,7 +20,7 @@ const validationSchema = Yup.object({
 });
 
 const RegistrationForm = () => {
-  const navigate = useNavigate();
+  const dispatch = useDispatch();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -30,9 +31,8 @@ const RegistrationForm = () => {
       setLoading(true);
       setError("");
       try {
-        await registerAPI(userData);
-        toast.success("Account created. Please log in.");
-        navigate("/login");
+        const data = await registerAPI(userData);
+        dispatch(loginAction(data));
       } catch (err) {
         setError(err?.response?.data?.message || "Something went wrong");
         setLoading(false);

@@ -2,6 +2,11 @@ const asyncHandler = require("express-async-handler");
 const Category = require("../model/Category");
 const Transaction = require("../model/Transaction");
 
+const DEFAULTS = {
+  income: ["salary", "freelance", "business", "investment", "gift", "refund"],
+  expense: ["food", "groceries", "transport", "shopping", "bills", "rent", "health", "entertainment", "education", "travel"],
+};
+
 const categoryController = {
   // create
   create: asyncHandler(async (req, res) => {
@@ -45,7 +50,17 @@ const categoryController = {
 
   // lists
   lists: asyncHandler(async (req, res) => {
-    const categories = await Category.find({ user: req.user }).sort({ createdAt: -1 });
+    let categories = await Category.find({ user: req.user }).sort({ createdAt: -1 });
+
+    // first time: give the user a ready-made set
+    if (!categories.length) {
+      const docs = Object.entries(DEFAULTS).flatMap(([type, names]) =>
+        names.map((name) => ({ user: req.user, name, type }))
+      );
+      await Category.insertMany(docs);
+      categories = await Category.find({ user: req.user }).sort({ createdAt: -1 });
+    }
+
     res.status(200).json(categories);
   }),
 
