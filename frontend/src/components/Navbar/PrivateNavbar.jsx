@@ -30,7 +30,7 @@ export default function PrivateNavbar() {
               <div className="flex min-w-0 items-center space-x-2">
                 <img src="/logo.png" alt="Logo" className="h-10 w-auto sm:h-12" />
                 <span className="truncate text-lg font-bold tracking-wide text-teal-600 sm:text-2xl">
-                  Expense Tracker
+                  ExpenseFlow
                 </span>
               </div>
 

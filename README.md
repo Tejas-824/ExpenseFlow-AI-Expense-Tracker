@@ -2,7 +2,6 @@
 
 Full-stack expense tracker with AI quick-add, monthly insights and dark mode.
 
-**Live:** <your-vercel-url> | **API:** <your-render-url>
 
 ## Features
 - JWT auth, change password with current-password check
@@ -22,8 +21,3 @@ Helmet, rate limiting (global, auth and AI), bcrypt, input validation, AI output
     git clone <repo-url>
     cd backend && npm i && cp .env.example .env && npm start
     cd frontend && npm i && npm run dev
-
-Frontend `.env`: `VITE_BASE_URL=http://localhost:8000`
-
-## Screenshots
-(add dashboard, dark mode and quick-add images)

@@ -35,10 +35,10 @@ export default function PublicNavbar() {
                   <img
                     className="h-11 w-auto object-contain"
                     src="/logo.png"
-                    alt="ExpenseTracker Logo"
+                    alt="ExpenseFlow Logo"
                   />
                   <span className="text-xl sm:text-2xl font-bold text-teal-600 tracking-wide hidden sm:block">
-                    Expense Tracker
+                  ExpenseFlow
                   </span>
                 </div>
 
