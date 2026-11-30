@@ -4,6 +4,7 @@ import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
 import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logoutAction } from "../../redux/slice/authSlice";
+import ThemeToggle from "./ThemeToggle";
 
 function classNames(...classes) {
   return classes.filter(Boolean).join(" ");
@@ -75,6 +76,7 @@ export default function PrivateNavbar() {
 
               {/* Right Side */}
               <div className="flex items-center space-x-2">
+                <ThemeToggle />
                 {/* Profile Menu */}
                 <div className="hidden sm:flex items-center">
                   <Menu as="div" className="relative">

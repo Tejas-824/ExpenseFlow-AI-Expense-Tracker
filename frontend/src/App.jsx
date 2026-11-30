@@ -1,4 +1,5 @@
 import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
+import { Toaster } from "react-hot-toast";
 import HeroSection from "./components/Home/HomePage";
 import PublicNavbar from "./components/Navbar/PublicNavbar";
 import LoginForm from "./components/Users/Login";
@@ -18,6 +19,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Toaster position="top-right" />
       {user ? <PrivateNavbar /> : <PublicNavbar />}
 
       <Routes>

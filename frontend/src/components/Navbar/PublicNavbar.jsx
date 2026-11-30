@@ -4,6 +4,7 @@ import { FaRegUser } from "react-icons/fa";
 import { RiLoginCircleLine } from "react-icons/ri";
 import { Link } from "react-router-dom";
 import { getUserFromStorage } from "../../utils/getUserFromStorage";
+import ThemeToggle from "./ThemeToggle";
 
 export default function PublicNavbar() {
   const user = getUserFromStorage();
@@ -45,6 +46,7 @@ export default function PublicNavbar() {
 
               {/* Right section */}
               <div className="flex items-center space-x-3">
+                <ThemeToggle />
 
                 <Link
                   to="/register"
