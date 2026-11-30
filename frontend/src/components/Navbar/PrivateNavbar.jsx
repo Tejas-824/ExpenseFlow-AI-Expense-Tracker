@@ -1,222 +1,112 @@
-import { Fragment } from "react";
-import { Disclosure, Menu, Transition } from "@headlessui/react";
+import { useState } from "react";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { Menu, MenuButton, MenuItem, MenuItems } from "@headlessui/react";
 import { Bars3Icon, XMarkIcon } from "@heroicons/react/24/outline";
-import { Link } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { logoutAction } from "../../redux/slice/authSlice";
 import ThemeToggle from "./ThemeToggle";
+import Brand from "./Brand";
 
-function classNames(...classes) {
-  return classes.filter(Boolean).join(" ");
-}
+const links = [
+  { to: "/dashboard", label: "Dashboard" },
+  { to: "/add-transaction", label: "Add Transaction" },
+  { to: "/categories", label: "Categories" },
+  { to: "/profile", label: "Profile" },
+];
+
+const linkCls = ({ isActive }) =>
+  `rounded-lg px-3 py-2 text-sm font-medium transition ${
+    isActive
+      ? "bg-teal-50 text-teal-700 dark:bg-teal-500/10 dark:text-teal-300"
+      : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+  }`;
+
+const itemCls =
+  "block w-full rounded-lg px-3 py-2 text-left text-sm text-slate-700 data-[focus]:bg-slate-100 dark:text-slate-200 dark:data-[focus]:bg-slate-800";
 
 export default function PrivateNavbar() {
   const dispatch = useDispatch();
-  const user = useSelector((state) => state.auth.user);
-
-  const logoutHandler = () => {
-    dispatch(logoutAction());
-  };
+  const navigate = useNavigate();
+  const user = useSelector((s) => s.auth.user);
+  const [open, setOpen] = useState(false);
 
   if (!user) return null;
 
+  const initial = (user.username || user.email || "U").charAt(0).toUpperCase();
+
+  const logout = () => {
+    dispatch(logoutAction());
+    navigate("/");
+  };
+
   return (
-    <Disclosure as="nav" className="bg-white shadow-md sticky top-0 z-50">
-      {({ open }) => (
-        <>
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="flex h-16 items-center justify-between">
-              {/* Logo */}
-              <div className="flex min-w-0 items-center space-x-2">
-                <img src="/logo.png" alt="Logo" className="h-10 w-auto sm:h-12" />
-                <span className="truncate text-lg font-bold tracking-wide text-teal-600 sm:text-2xl">
-                  ExpenseFlow
-                </span>
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/80 backdrop-blur dark:border-slate-800 dark:bg-slate-950/80">
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-8">
+          <Brand to="/dashboard" />
+          <nav className="hidden items-center gap-1 md:flex">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} className={linkCls}>
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+
+          <Menu as="div" className="relative hidden md:block">
+            <MenuButton className="flex h-9 w-9 items-center justify-center rounded-full bg-teal-600 text-sm font-bold text-white transition hover:bg-teal-700 focus:outline-none focus-visible:ring-4 focus-visible:ring-teal-500/30">
+              {initial}
+            </MenuButton>
+            <MenuItems className="absolute right-0 mt-2 w-60 rounded-xl border border-slate-200 bg-white p-1 shadow-lg focus:outline-none dark:border-slate-800 dark:bg-slate-900">
+              <div className="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+                <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{user.username}</p>
+                <p className="truncate text-xs text-slate-500">{user.email}</p>
               </div>
+              <MenuItem>
+                <Link to="/profile" className={itemCls}>Profile</Link>
+              </MenuItem>
+              <MenuItem>
+                <button onClick={logout} className={`${itemCls} !text-red-600 dark:!text-red-400`}>
+                  Sign out
+                </button>
+              </MenuItem>
+            </MenuItems>
+          </Menu>
 
-              {/* Desktop Links */}
-              <div className="hidden md:flex md:items-center md:space-x-6">
-                <Link
-                  to="/"
-                  className="text-gray-900 font-medium hover:text-teal-600 transition"
-                >
-                  Home
-                </Link>
-                <Link
-                  to="/add-transaction"
-                  className="text-gray-500 font-medium hover:text-teal-600 transition"
-                >
-                  Add Transaction
-                </Link>
-                <Link
-                  to="/add-category"
-                  className="text-gray-500 font-medium hover:text-teal-600 transition"
-                >
-                  Add Category
-                </Link>
-                <Link
-                  to="/categories"
-                  className="text-gray-500 font-medium hover:text-teal-600 transition"
-                >
-                  Categories
-                </Link>
-                <Link
-                  to="/profile"
-                  className="text-gray-500 font-medium hover:text-teal-600 transition"
-                >
-                  Profile
-                </Link>
-                <Link
-                  to="/dashboard"
-                  className="text-gray-500 font-medium hover:text-teal-600 transition"
-                >
-                  Dashboard
-                </Link>
-              </div>
+          <button
+            onClick={() => setOpen((o) => !o)}
+            aria-label="Toggle menu"
+            className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:hidden dark:text-slate-300 dark:hover:bg-slate-800"
+          >
+            {open ? <XMarkIcon className="h-6 w-6" /> : <Bars3Icon className="h-6 w-6" />}
+          </button>
+        </div>
+      </div>
 
-              {/* Right Side */}
-              <div className="flex items-center space-x-2">
-                <ThemeToggle />
-                {/* Profile Menu */}
-                <div className="hidden sm:flex items-center">
-                  <Menu as="div" className="relative">
-                    <Menu.Button className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-teal-400 to-teal-600 text-sm font-bold text-white shadow-md transition duration-200 hover:scale-105 focus:outline-none">
-                      {user?.username?.charAt(0)?.toUpperCase() ||
-                        user?.email?.charAt(0)?.toUpperCase() ||
-                        "U"}
-                    </Menu.Button>
-
-                    <Transition
-                      as={Fragment}
-                      enter="transition ease-out duration-200"
-                      enterFrom="transform opacity-0 scale-95 translate-y-1"
-                      enterTo="transform opacity-100 scale-100 translate-y-0"
-                      leave="transition ease-in duration-150"
-                      leaveFrom="transform opacity-100 scale-100 translate-y-0"
-                      leaveTo="transform opacity-0 scale-95 translate-y-1"
-                    >
-                      <Menu.Items className="absolute right-0 mt-3 w-52 overflow-hidden rounded-2xl border border-gray-100 bg-white/95 shadow-xl ring-1 ring-black/5 backdrop-blur-sm z-50">
-                        <div className="border-b border-gray-100 bg-gray-50 px-4 py-3">
-                          <p className="truncate text-sm font-semibold text-gray-800">
-                            {user?.username || "User"}
-                          </p>
-                          <p className="truncate text-xs text-gray-500">
-                            {user?.email}
-                          </p>
-                        </div>
-
-                        <Menu.Item>
-                          {({ active }) => (
-                            <Link
-                              to="/dashboard"
-                              className={classNames(
-                                active
-                                  ? "bg-teal-50 text-teal-700"
-                                  : "text-gray-700",
-                                "block px-4 py-3 text-sm font-medium transition"
-                              )}
-                            >
-                              Dashboard
-                            </Link>
-                          )}
-                        </Menu.Item>
-
-                        <Menu.Item>
-                          {({ active }) => (
-                            <button
-                              onClick={logoutHandler}
-                              className={classNames(
-                                active
-                                  ? "bg-red-50 text-red-600"
-                                  : "text-gray-700",
-                                "block w-full px-4 py-3 text-left text-sm font-medium transition"
-                              )}
-                            >
-                              Sign Out
-                            </button>
-                          )}
-                        </Menu.Item>
-                      </Menu.Items>
-                    </Transition>
-                  </Menu>
-                </div>
-
-                {/* Mobile Menu Button */}
-                <div className="flex md:hidden">
-                  <Disclosure.Button className="inline-flex items-center justify-center rounded-lg p-2 text-gray-500 transition hover:bg-teal-50 hover:text-teal-600 focus:outline-none">
-                    {open ? (
-                      <XMarkIcon className="h-6 w-6" />
-                    ) : (
-                      <Bars3Icon className="h-6 w-6" />
-                    )}
-                  </Disclosure.Button>
-                </div>
-              </div>
-            </div>
+      {open && (
+        <div className="border-t border-slate-200 bg-white px-4 py-3 md:hidden dark:border-slate-800 dark:bg-slate-950">
+          <div className="mb-2 px-3 py-2">
+            <p className="truncate text-sm font-semibold text-slate-900 dark:text-white">{user.username}</p>
+            <p className="truncate text-xs text-slate-500">{user.email}</p>
           </div>
-
-          {/* Mobile Menu Panel */}
-          <Disclosure.Panel className="border-t border-gray-100 bg-white md:hidden">
-            <div className="space-y-2 px-4 py-4">
-              <div className="mb-3 rounded-2xl bg-gray-50 px-4 py-3">
-                <p className="truncate text-sm font-semibold text-gray-800">
-                  {user?.username || "User"}
-                </p>
-                <p className="truncate text-xs text-gray-500">{user?.email}</p>
-              </div>
-
-              <Link
-                to="/"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Home
-              </Link>
-
-              <Link
-                to="/add-transaction"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Add Transaction
-              </Link>
-
-              <Link
-                to="/add-category"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Add Category
-              </Link>
-
-              <Link
-                to="/categories"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Categories
-              </Link>
-
-              <Link
-                to="/profile"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Profile
-              </Link>
-
-              <Link
-                to="/dashboard"
-                className="block rounded-xl px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-teal-50 hover:text-teal-600"
-              >
-                Dashboard
-              </Link>
-
-              <button
-                onClick={logoutHandler}
-                className="block w-full rounded-xl px-4 py-3 text-left text-sm font-medium text-red-600 transition hover:bg-red-50"
-              >
-                Sign Out
-              </button>
-            </div>
-          </Disclosure.Panel>
-        </>
+          <nav className="space-y-1">
+            {links.map((l) => (
+              <NavLink key={l.to} to={l.to} onClick={() => setOpen(false)} className={(s) => `block ${linkCls(s)}`}>
+                {l.label}
+              </NavLink>
+            ))}
+            <button
+              onClick={logout}
+              className="block w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+            >
+              Sign out
+            </button>
+          </nav>
+        </div>
       )}
-    </Disclosure>
+    </header>
   );
 }
