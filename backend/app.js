@@ -9,6 +9,7 @@ const rateLimit = require("express-rate-limit");
 const userRouter = require("./routes/userRouter");
 const categoryRouter = require("./routes/categoryRouter");
 const transactionRouter = require("./routes/transactionRouter");
+const aiRouter = require("./routes/aiRouter");
 const errorHandler = require("./middlewares/errorHandlerMiddleware");
 
 const app = express();
@@ -41,6 +42,7 @@ app.use("/api/v1/users/register", authLimiter);
 app.use("/api/v1/users", userRouter);
 app.use("/api/v1/categories", categoryRouter);
 app.use("/api/v1/transactions", transactionRouter);
+app.use("/api/v1/ai", aiRouter);
 
 // 404
 app.use((req, res) => res.status(404).json({ message: "Route not found" }));

@@ -20,7 +20,7 @@ import AlertMessage from "../Alert/AlertMessage";
 const inputCls =
   "w-full p-3 rounded-xl border border-gray-300 bg-white focus:border-teal-500 focus:ring-2 focus:ring-teal-100 outline-none transition";
 
-const TransactionList = ({ onChange }) => {
+const TransactionList = ({ onChange, reload }) => {
   const [filters, setFilters] = useState({ startDate: "", endDate: "", type: "", category: "" });
   const [categories, setCategories] = useState([]);
   const [transactions, setTransactions] = useState([]);
@@ -43,7 +43,7 @@ const TransactionList = ({ onChange }) => {
 
   useEffect(() => {
     load();
-  }, [load]);
+  }, [load, reload]);
 
   const handleFilterChange = (e) =>
     setFilters((prev) => ({ ...prev, [e.target.name]: e.target.value }));
