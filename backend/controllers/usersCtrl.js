@@ -6,11 +6,17 @@ const User = require("../model/User");
 const usersController = {
   // Register
   register: asyncHandler(async (req, res) => {
-    const { username, email, password } = req.body;
+    const username = req.body.username?.trim();
+    const email = req.body.email?.trim().toLowerCase();
+    const { password } = req.body;
 
     if (!username || !email || !password) {
       res.status(400);
       throw new Error("All fields are required");
+    }
+    if (password.length < 6) {
+      res.status(400);
+      throw new Error("Password must be at least 6 characters");
     }
 
     const existingUser = await User.findOne({
@@ -40,7 +46,8 @@ const usersController = {
 
   // Login
   login: asyncHandler(async (req, res) => {
-    const { email, password } = req.body;
+    const email = req.body.email?.trim().toLowerCase();
+    const { password } = req.body;
 
     if (!email || !password) {
       res.status(400);
@@ -69,47 +76,6 @@ const usersController = {
       id: user._id,
       email: user.email,
       username: user.username,
-    });
-  }),
-
-  // Reset Password
-  resetPassword: asyncHandler(async (req, res) => {
-    const { token } = req.params;
-    const { newPassword } = req.body;
-
-    if (!token) {
-      res.status(400);
-      throw new Error("Reset token is required");
-    }
-
-    if (!newPassword) {
-      res.status(400);
-      throw new Error("New password is required");
-    }
-
-    let decoded;
-    try {
-      decoded = jwt.verify(token, process.env.JWT_SECRET);
-    } catch (error) {
-      res.status(400);
-      throw new Error("Invalid or expired reset token");
-    }
-
-    const user = await User.findById(decoded.id);
-
-    if (!user) {
-      res.status(404);
-      throw new Error("User not found");
-    }
-
-    const salt = await bcrypt.genSalt(10);
-    const hashedPassword = await bcrypt.hash(newPassword, salt);
-
-    user.password = hashedPassword;
-    await user.save({ validateBeforeSave: false });
-
-    res.status(200).json({
-      message: "Password reset successfully",
     });
   }),
 

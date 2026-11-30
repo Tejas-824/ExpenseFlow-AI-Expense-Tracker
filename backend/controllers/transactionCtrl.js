@@ -11,14 +11,22 @@ const transactionController = {
       res.status(400);
       throw new Error("Type, category, amount and date are required");
     }
+    if (!["income", "expense"].includes(type)) {
+      res.status(400);
+      throw new Error("Invalid transaction type");
+    }
+    if (!(Number(amount) > 0)) {
+      res.status(400);
+      throw new Error("Amount must be greater than 0");
+    }
 
     const transaction = await Transaction.create({
       user: req.user,
       type,
-      category,
-      amount,
+      category: category.trim(),
+      amount: Number(amount),
       date,
-      description,
+      description: description?.trim(),
     });
 
     res.status(201).json(transaction);
@@ -30,15 +38,10 @@ const transactionController = {
     let filters = { user: req.user };
 
     if (startDate) {
-      const start = new Date(startDate);
-      start.setHours(0, 0, 0, 0);
-      filters.date = { ...filters.date, $gte: start };
+      filters.date = { ...filters.date, $gte: new Date(`${startDate}T00:00:00.000Z`) };
     }
-
     if (endDate) {
-      const end = new Date(endDate);
-      end.setHours(23, 59, 59, 999);
-      filters.date = { ...filters.date, $lte: end };
+      filters.date = { ...filters.date, $lte: new Date(`${endDate}T23:59:59.999Z`) };
     }
 
     if (type) {
@@ -73,11 +76,25 @@ const transactionController = {
       throw new Error("You are not authorized to update this transaction");
     }
 
-    transaction.type = req.body.type || transaction.type;
-    transaction.category = req.body.category || transaction.category;
-    transaction.amount = req.body.amount || transaction.amount;
-    transaction.date = req.body.date || transaction.date;
-    transaction.description = req.body.description || transaction.description;
+    const { type, category, amount, date, description } = req.body;
+
+    if (type !== undefined) {
+      if (!["income", "expense"].includes(type)) {
+        res.status(400);
+        throw new Error("Invalid transaction type");
+      }
+      transaction.type = type;
+    }
+    if (amount !== undefined) {
+      if (!(Number(amount) > 0)) {
+        res.status(400);
+        throw new Error("Amount must be greater than 0");
+      }
+      transaction.amount = Number(amount);
+    }
+    if (category !== undefined) transaction.category = category.trim();
+    if (date !== undefined) transaction.date = date;
+    if (description !== undefined) transaction.description = description;
 
     const updatedTransaction = await transaction.save();
     res.json(updatedTransaction);
