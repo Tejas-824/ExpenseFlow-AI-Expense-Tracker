@@ -13,6 +13,7 @@ const aiRouter = require("./routes/aiRouter");
 const errorHandler = require("./middlewares/errorHandlerMiddleware");
 
 const app = express();
+app.set("trust proxy", 1);
 
 // Connect to MongoDB
 mongoose

@@ -1,4 +1,4 @@
-import { FaMoneyBillWave, FaRegCalendarAlt, FaSignInAlt, FaList, FaChartPie, FaQuoteLeft } from "react-icons/fa";
+import { FaMoneyBillWave, FaRegCalendarAlt, FaSignInAlt, FaList, FaChartPie } from "react-icons/fa";
 import { IoIosStats } from "react-icons/io";
 import { FaFilter } from "react-icons/fa6";
 import { Link } from "react-router-dom";
@@ -9,7 +9,6 @@ const features = [
   { icon: <FaFilter />, text: "Easy Filters for Your Spends", bg: "bg-gradient-to-r from-green-400 to-teal-400" },
   { icon: <IoIosStats />, text: "Clear & Simple Insights", bg: "bg-gradient-to-r from-yellow-400 to-orange-400" },
   { icon: <FaRegCalendarAlt />, text: "Track Spending Over Time", bg: "bg-gradient-to-r from-purple-400 to-indigo-400" },
-  { icon: <FaQuoteLeft />, text: "Quotes & Budgeting Tips", bg: "bg-gradient-to-r from-blue-400 to-cyan-400" },
 ];
 
 const processSteps = [
@@ -46,7 +45,7 @@ const HeroSection = () => {
               ))}
             </div>
 
-            <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-5 gap-6">
+            <div className="hidden sm:grid sm:grid-cols-2 md:grid-cols-4 gap-6">
               {features.map((feat, idx) => (
                 <div
                   key={idx}
