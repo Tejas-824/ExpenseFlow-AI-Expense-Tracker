@@ -1,5 +1,6 @@
 import { useState } from "react";
 import QuickAdd from "../Transactions/QuickAdd";
+import Insights from "../Transactions/Insights";
 import TransactionChart from "../Transactions/TransactionChart";
 import TransactionList from "../Transactions/TransactionList";
 
@@ -15,7 +16,8 @@ const Dashboard = () => {
           setListKey((v) => v + 1);
         }}
       />
-      <TransactionChart key={chartKey} />
+      <Insights key={chartKey} />
+      <TransactionChart key={`chart-${chartKey}`} />
       <TransactionList reload={listKey} onChange={() => setChartKey((v) => v + 1)} />
     </>
   );
