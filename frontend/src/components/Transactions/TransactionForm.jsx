@@ -87,8 +87,7 @@ const TransactionForm = () => {
       setIsError(false);
 
       try {
-        const result = await addTransactionAPI(values);
-        console.log(result);
+        await addTransactionAPI(values);
         setIsSuccess(true);
         formik.resetForm();
 
@@ -96,7 +95,6 @@ const TransactionForm = () => {
           navigate("/dashboard");
         }, 1000);
       } catch (err) {
-        console.log(err);
         setError(err);
         setIsError(true);
       } finally {

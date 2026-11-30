@@ -71,7 +71,7 @@ const Insights = () => {
 
     const spike = Object.entries(cats)
       .filter(([c, v]) => prevCats[c] > 0 && v >= prevCats[c] * 1.5 && v - prevCats[c] >= 500)
-      .sort((a, b) => b[1] - b[1])[0];
+      .sort((a, b) => b[1] - a[1])[0];
     if (spike) {
       out.push({
         icon: "⚠️",
