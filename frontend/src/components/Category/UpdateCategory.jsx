@@ -1,16 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import { FaWallet } from "react-icons/fa";
 import { SiDatabricks } from "react-icons/si";
 import { useNavigate, useParams } from "react-router-dom";
-import { updateCategoryAPI } from "../../services/category/categoryService";
+import { listCategoriesAPI, updateCategoryAPI } from "../../services/category/categoryService";
 import AlertMessage from "../Alert/AlertMessage";
 
 const validationSchema = Yup.object({
-  name: Yup.string()
-    .required("Category name is required")
-    .oneOf(["income", "expense"]),
+  name: Yup.string().trim().required("Category name is required"),
   type: Yup.string()
     .required("Category type is required")
     .oneOf(["income", "expense"]),
@@ -50,6 +48,22 @@ const UpdateCategory = () => {
       }
     },
   });
+
+  useEffect(() => {
+    listCategoriesAPI()
+      .then((list) => {
+        const c = list.find((x) => x._id === id);
+        if (c) formik.setValues({ type: c.type, name: c.name });
+        else {
+          setIsError(true);
+          setErrorMsg("Category not found");
+        }
+      })
+      .catch(() => {
+        setIsError(true);
+        setErrorMsg("Failed to load category");
+      });
+  }, [id]);
 
  return (
   <form

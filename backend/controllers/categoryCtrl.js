@@ -123,7 +123,7 @@ const categoryController = {
       throw new Error("User not authorized");
     }
 
-    const defaultCategory = "Uncategorized";
+    const defaultCategory = "uncategorized";
 
     await Transaction.updateMany(
       { user: req.user, category: category.name },

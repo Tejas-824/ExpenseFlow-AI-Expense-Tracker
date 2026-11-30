@@ -20,10 +20,18 @@ const transactionController = {
       throw new Error("Amount must be greater than 0");
     }
 
+    // normalize + auto-create the category if it doesn't exist yet
+    const name = category.trim().toLowerCase();
+    await Category.updateOne(
+      { user: req.user, name, type },
+      { $setOnInsert: { user: req.user, name, type } },
+      { upsert: true }
+    );
+
     const transaction = await Transaction.create({
       user: req.user,
       type,
-      category: category.trim(),
+      category: name,
       amount: Number(amount),
       date,
       description: description?.trim(),
@@ -48,14 +56,8 @@ const transactionController = {
       filters.type = type;
     }
 
-    if (category) {
-      if (category === "All") {
-        // no filter
-      } else if (category === "Uncategorized") {
-        filters.category = "Uncategorized";
-      } else {
-        filters.category = category;
-      }
+    if (category && category !== "All") {
+      filters.category = category.trim().toLowerCase();
     }
 
     const transactions = await Transaction.find(filters).sort({ date: -1 });
@@ -92,7 +94,7 @@ const transactionController = {
       }
       transaction.amount = Number(amount);
     }
-    if (category !== undefined) transaction.category = category.trim();
+    if (category !== undefined) transaction.category = category.trim().toLowerCase();
     if (date !== undefined) transaction.date = date;
     if (description !== undefined) transaction.description = description;
 

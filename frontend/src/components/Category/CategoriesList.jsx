@@ -100,7 +100,7 @@ const CategoriesList = () => {
                     className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-gray-50 border border-gray-100 rounded-2xl p-4 hover:shadow-md transition"
                   >
                     <div className="flex items-center justify-between sm:justify-start gap-3 flex-wrap">
-                      <h3 className="text-base font-semibold text-gray-800">
+                      <h3 className="text-base font-semibold text-gray-800 capitalize">
                         {category.name}
                       </h3>
 

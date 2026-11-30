@@ -213,6 +213,10 @@ const TransactionForm = () => {
               className="w-full rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-gray-700 shadow-sm outline-none transition focus:border-teal-400 focus:bg-white focus:ring-4 focus:ring-teal-100"
             >
               <option value="">Select a category</option>
+              {formik.values.category &&
+                !filteredExistingCategories.some((c) => c.name === formik.values.category) && (
+                  <option value={formik.values.category}>{formik.values.category}</option>
+                )}
               {filteredExistingCategories.map((category) => (
                 <option key={category._id} value={category.name}>
                   {category.name}
@@ -234,9 +238,9 @@ const TransactionForm = () => {
                   <button
                     key={item}
                     type="button"
-                    onClick={() => formik.setFieldValue("category", item)}
+                    onClick={() => formik.setFieldValue("category", item.toLowerCase())}
                     className={`px-3 py-2 rounded-full text-sm font-medium border transition ${
-                      formik.values.category === item
+                      formik.values.category === item.toLowerCase()
                         ? "bg-teal-500 text-white border-teal-500"
                         : "bg-white text-gray-700 border-gray-200 hover:bg-gray-100"
                     }`}

@@ -15,7 +15,7 @@ const transactionSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      default: "Uncategorized",
+      default: "uncategorized",
     },
     amount: {
       type: Number,
