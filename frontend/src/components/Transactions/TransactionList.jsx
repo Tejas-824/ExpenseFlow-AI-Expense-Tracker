@@ -29,12 +29,15 @@ const TransactionList = ({ onChange, reload }) => {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    listCategoriesAPI().then(setCategories).catch(() => {});
+    listCategoriesAPI()
+      .then((d) => setCategories(Array.isArray(d) ? d : []))
+      .catch(() => {});
   }, []);
 
   const load = useCallback(async () => {
     try {
-      setTransactions(await listTransactionsAPI(filters));
+      const data = await listTransactionsAPI(filters);
+      setTransactions(Array.isArray(data) ? data : []);
       setError("");
     } catch (err) {
       setError(err?.response?.data?.message || "Failed to load transactions");

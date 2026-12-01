@@ -37,7 +37,7 @@ const TransactionChart = () => {
 
   useEffect(() => {
     listTransactionsAPI()
-      .then((t) => setTransactions(t || []))
+      .then((t) => setTransactions(Array.isArray(t) ? t : []))
       .catch((e) => console.error("Failed to load transactions:", e))
       .finally(() => setIsLoading(false));
   }, []);

@@ -21,7 +21,7 @@ const Insights = () => {
 
   useEffect(() => {
     listTransactionsAPI({ startDate: `${prev}-01` })
-      .then(setTransactions)
+      .then((data) => setTransactions(Array.isArray(data) ? data : []))
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [prev]);
