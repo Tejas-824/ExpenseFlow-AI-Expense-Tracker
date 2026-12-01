@@ -1,8 +1,6 @@
 const asyncHandler = require("express-async-handler");
 const Category = require("../model/Category");
 
-const MODEL = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-
 const schema = {
   type: "OBJECT",
   properties: {
@@ -13,6 +11,31 @@ const schema = {
     description: { type: "STRING" },
   },
   required: ["type", "amount", "category", "date"],
+};
+
+const callGemini = async (model, prompt) => {
+  const r = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-goog-api-key": process.env.GEMINI_API_KEY,
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: {
+          temperature: 0,
+          responseMimeType: "application/json",
+          responseSchema: schema,
+        },
+      }),
+      signal: AbortSignal.timeout(10000),
+    }
+  );
+  if (!r.ok) throw new Error(`${r.status} ${(await r.text()).slice(0, 200)}`);
+  const data = await r.json();
+  return JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text);
 };
 
 const parse = asyncHandler(async (req, res) => {
@@ -34,6 +57,10 @@ const parse = asyncHandler(async (req, res) => {
     throw new Error("AI is not configured");
   }
 
+  const main = process.env.GEMINI_MODEL || "gemini-2.5-flash";
+  const backup = process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite";
+  const models = backup !== main ? [main, backup] : [main];
+
   const cats = await Category.find({ user: req.user }).select("name type -_id");
   const list = cats.map((c) => `${c.name} (${c.type})`).join(", ") || "none";
 
@@ -44,33 +71,19 @@ Prefer one of the user's categories: ${list}. If none fits, use a short lowercas
 Use "income" for money received, otherwise "expense". Description is max 8 words.
 Text: """${text}"""`;
 
-  let out;
-  try {
-    const r = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": process.env.GEMINI_API_KEY,
-        },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: 0,
-            responseMimeType: "application/json",
-            responseSchema: schema,
-          },
-        }),
-        signal: AbortSignal.timeout(10000),
-      }
-    );
-    if (!r.ok) throw new Error(`AI error ${r.status}`);
-    const data = await r.json();
-    out = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text);
-  } catch {
+  let out = null;
+  for (const model of models) {
+    try {
+      out = await callGemini(model, prompt);
+      break;
+    } catch (e) {
+      console.error(`AI model failed [${model}]:`, e.message);
+    }
+  }
+
+  if (!out) {
     res.status(502);
-    throw new Error("AI could not read that. Try again or add it manually.");
+    throw new Error("AI is busy right now. Try again in a minute or add it manually.");
   }
 
   const amount = Number(out.amount);
