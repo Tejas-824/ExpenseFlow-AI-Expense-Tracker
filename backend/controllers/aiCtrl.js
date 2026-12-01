@@ -57,8 +57,8 @@ const parse = asyncHandler(async (req, res) => {
     throw new Error("AI is not configured");
   }
 
-  const main = process.env.GEMINI_MODEL || "gemini-2.5-flash";
-  const backup = process.env.GEMINI_FALLBACK_MODEL || "gemini-2.5-flash-lite";
+  const main = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const backup = process.env.GEMINI_FALLBACK_MODEL || "gemini-3.5-flash-lite";
   const models = backup !== main ? [main, backup] : [main];
 
   const cats = await Category.find({ user: req.user }).select("name type -_id");
